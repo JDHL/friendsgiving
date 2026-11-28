@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friendsgiving Leaderboard 2026</title>
+<meta name="description" content="Rate every dish from Friendsgiving 2026.">
+<meta name="theme-color" content="#5a1a1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cran:#5a1a1f; --cran-2:#7d2a2f; --pumpkin:#d9762b; --gold:#e9b44c;
+  --cream:#fbf4e8; --paper:#fffaf2; --ink:#2b1a14; --muted:#7a6457; --line:#ead9c3;
+  --sage:#7f8f5a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"DM Sans",system-ui,sans-serif; color:var(--ink); background:var(--cream);
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(217,118,43,.12), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(90,26,31,.08), transparent 45%);
+  min-height:100vh; -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+
+/* Hero */
+header.hero{
+  background:var(--cran); color:var(--cream); padding:40px 22px 34px; text-align:center;
+  border-radius:0 0 28px 28px; position:relative; overflow:hidden;
+}
+header.hero::before,header.hero::after{
+  content:"🍂"; position:absolute; font-size:64px; opacity:.18; transform:rotate(-20deg);
+}
+header.hero::before{left:-6px;top:6px}
+header.hero::after{content:"🥧";right:-4px;bottom:-6px;transform:rotate(15deg)}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
+h1{font-family:"Fraunces",serif;font-weight:900;font-size:clamp(34px,9vw,52px);line-height:1;margin:10px 0 12px}
+h1 em{font-style:italic;color:var(--gold);font-weight:700}
+.hero p{margin:0 auto;max-width:440px;color:#f2e2cf;line-height:1.5;font-size:15px}
+.scale{display:inline-flex;gap:10px;margin-top:16px;background:rgba(255,255,255,.08);padding:8px 14px;border-radius:999px;font-size:14px}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;justify-content:center;margin:18px 0 6px}
+.tab{border:1.5px solid var(--cran);background:transparent;color:var(--cran);padding:9px 18px;border-radius:999px;font:700 14px "DM Sans";cursor:pointer}
+.tab.on{background:var(--cran);color:var(--cream)}
+
+/* Cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 2px 0 rgba(90,26,31,.05)}
+label.field{display:block;font-weight:700;margin-bottom:8px}
+input[type=text],select{
+  width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font:16px "DM Sans";color:var(--ink);appearance:none;
+}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--pumpkin)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+
+/* Course sections */
+.course{margin-top:30px}
+.course h2{font-family:"Fraunces",serif;font-size:26px;margin:0;display:flex;align-items:center;gap:10px}
+.course h2 .ico{font-size:24px}
+.course .sub{color:var(--muted);font-size:13px;margin-top:2px}
+
+.dish{padding:16px 16px 10px}
+.dish-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dish-name{font-family:"Fraunces",serif;font-weight:700;font-size:20px;line-height:1.15}
+.chefs{color:var(--muted);font-size:13px;margin-top:3px}
+.badge{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f3e7d6;color:var(--muted)}
+.badge.done{background:var(--sage);color:#fff}
+.rows{margin-top:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--line)}
+.row .lbl{font-size:14px;font-weight:500;flex:0 1 auto;min-width:0}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:0 1 220px;min-width:0}
+.face{
+  width:100%;aspect-ratio:1;max-width:44px;justify-self:center;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font-size:20px;cursor:pointer;display:grid;place-items:center;filter:grayscale(1);opacity:.55;
+  transition:transform .12s, opacity .12s, filter .12s, background .12s;padding:0;
+}
+.face:active{transform:scale(.9)}
+.face.on{filter:none;opacity:1;background:#fdebd3;border-color:var(--pumpkin);transform:scale(1.06)}
+.skip{background:none;border:none;color:var(--muted);font:500 12px "DM Sans";text-decoration:underline;cursor:pointer;padding:6px 0 0}
+
+/* Bonus */
+.bonus h3{font-family:"Fraunces",serif;margin:0 0 4px;font-size:20px}
+.bonus p{margin:0 0 10px;color:var(--muted);font-size:14px}
+
+/* Sticky bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,244,232,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar-in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.prog{flex:1}
+.prog small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.track{height:8px;background:#efe0cb;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pumpkin),var(--gold));transition:width .25s}
+.submit{border:none;background:var(--cran);color:var(--cream);font:700 15px "DM Sans";padding:14px 20px;border-radius:14px;cursor:pointer;white-space:nowrap}
+.submit:disabled{opacity:.5}
+
+.err{color:#b3261e;font-size:14px;margin-top:8px;display:none}
+.thanks{text-align:center;padding:40px 20px}
+.thanks .big{font-size:64px}
+.thanks h2{font-family:"Fraunces",serif;font-size:32px;margin:10px 0}
+
+/* Leaderboard */
+.lb-item{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)}
+.lb-item:first-child{border-top:none}
+.rank{font-family:"Fraunces",serif;font-weight:900;font-size:24px;width:36px;text-align:center;color:var(--pumpkin)}
+.lb-main{flex:1;min-width:0}
+.lb-name{font-weight:700}
+.lb-sub{font-size:12px;color:var(--muted)}
+.lb-score{font-family:"Fraunces",serif;font-weight:700;font-size:22px}
+.minibar{height:6px;background:#efe0cb;border-radius:99px;margin-top:6px;overflow:hidden}
+.minibar div{height:100%;background:linear-gradient(90deg,var(--pumpkin),var(--gold))}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+@media (max-width:400px){
+  .row{flex-direction:column;align-items:stretch;gap:6px}
+  .faces{flex:none;width:100%}
+  .face{max-width:none;font-size:22px}
+  .dish{padding:14px 14px 8px}
+}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Friendsgiving 2026</div>
+  <h1>The <em>Leaderboard</em></h1>
+  <p>Rate every dish you tried on taste, texture, presentation and overall enjoyment. Skip anything you didn't get to.</p>
+  <div class="scale">1 😥 &nbsp;·&nbsp; 2 🙁 &nbsp;·&nbsp; 3 😐 &nbsp;·&nbsp; 4 🙂 &nbsp;·&nbsp; 5 🥰</div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" data-view="vote">🗳️ Vote</button>
+    <button class="tab" data-view="board" id="boardTab">🏆 Results</button>
+  </div>
+
+  <!-- VOTE VIEW -->
+  <main id="vote">
+    <div class="card">
+      <label class="field" for="name">Your name</label>
+      <input type="text" id="name" placeholder="e.g. Gabi" autocomplete="given-name" maxlength="60">
+    </div>
+
+    <div id="courses"></div>
+
+    <div class="course">
+      <h2><span class="ico">✨</span>Bonus round</h2>
+    </div>
+    <div class="card bonus">
+      <h3>🏡 Which dish would you bring home to your parents?</h3>
+      <p>The one that would impress the family.</p>
+      <select id="parents"></select>
+    </div>
+    <div class="card bonus">
+      <h3>🐶 Which dish would you feed your pet?</h3>
+      <p>No offence to the chef. Probably.</p>
+      <select id="pet"></select>
+    </div>
+    <div class="err" id="err"></div>
+  </main>
+
+  <section id="done" class="hidden">
+    <div class="card thanks">
+      <div class="big">🦃</div>
+      <h2>Thanks for voting!</h2>
+      <p class="muted">Your scores are in. Check the Results tab once everyone has voted.</p>
+    </div>
+  </section>
+
+  <!-- RESULTS VIEW -->
+  <section id="board" class="hidden">
+    <div class="card" id="boardBody"><p class="muted">Loading results…</p></div>
+  </section>
+
+  <footer>Made with gravy &amp; love 🧡</footer>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="prog">
+      <small id="progTxt">0 of 16 dishes rated</small>
+      <div class="track"><div class="fill" id="fill"></div></div>
+    </div>
+    <button class="submit" id="submit">Submit 🍽️</button>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   GOOGLE FORM SETTINGS
+   FORM_ID: the long code in your form link between /d/e/ and /viewform
+   ENTRY.*: the entry.123456 numbers from your pre-filled link
+   RESULTS_CSV: (optional) your responses sheet's "Publish to web" CSV link.
+                Leave "" to hide the live Results tab.
+   ================================================================== */
+const FORM_ID = "1FAIpQLScy1jnt0JwUf5bVD1VDJuaiuA9MtxsdQRqEA_v5xlDD2FlMpw";
+const ENTRY = {
+  name:    "entry.1169428178",
+  ratings: "entry.1878474603",
+  parents: "entry.1761124474",
+  pet:     "entry.115490334"
+};
+const RESULTS_CSV = "";
+
+/* ================= MENU ================= */
+const MENU = [
+  {course:"Proteins", ico:"🍗", dishes:[
+    ["Turkey + gravy","MA, Obin, Johny & Longiy"],
+    ["Sekaná","Nikol & Minh"],
+    ["Pork skewers","Jessica & Hai"],
+    ["Stroganoff","Son"]]},
+  {course:"Starches", ico:"🥔", dishes:[
+    ["Mash potatoes","Adam"],
+    ["Sweet potato casserole","Roy"],
+    ["Mac & cheese","Gabi, Louis & Nam"],
+    ["Roasted potatoes","Gabi"]]},
+  {course:"Veggies", ico:"🥦", dishes:[
+    ["Green bean casserole","Roy"],
+    ["Brussels sprouts","Ly & Elis"],
+    ["Salad","Maia"],
+    ["Roasted carrots","Kit & Sejal"]]},
+  {course:"Desserts", ico:"🥧", dishes:[
+    ["Pumpkin pie","Tien & Quyen"],
+    ["Japanese sponge cake","Viet"],
+    ["Apple toffee pudding","Ducy & Vany"],
+    ["Brownies","Maky"]]}
+];
+const CATS = ["Taste / Flavour","Texture","Presentation","Overall Enjoyment"];
+const FACES = ["😥","🙁","😐","🙂","🥰"];
+
+const dishes = MENU.flatMap(c => c.dishes.map(d => ({name:d[0], chefs:d[1], course:c.course})));
+const scores = {}; // name -> [null|1..5 x4]
+dishes.forEach(d => scores[d.name] = [null,null,null,null]);
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+
+/* Build rating cards */
+const coursesEl = $("courses");
+MENU.forEach(c => {
+  const sec = el("div","course");
+  const h = el("h2"); h.append(el("span","ico",c.ico), document.createTextNode(c.course));
+  sec.append(h);
+  coursesEl.append(sec);
+  c.dishes.forEach(([name, chefs]) => {
+    const card = el("div","card dish");
+    const head = el("div","dish-head");
+    const left = el("div");
+    left.append(el("div","dish-name",name), el("div","chefs","by " + chefs));
+    const badge = el("span","badge","0/4");
+    head.append(left, badge);
+    card.append(head);
+    const rows = el("div","rows");
+    CATS.forEach((cat, ci) => {
+      const row = el("div","row");
+      row.append(el("span","lbl",cat));
+      const faces = el("div","faces");
+      FACES.forEach((f, fi) => {
+        const b = el("button","face",f);
+        b.type="button"; b.setAttribute("aria-label", cat + " " + (fi+1) + " of 5");
+        b.onclick = () => {
+          const v = fi+1;
+          scores[name][ci] = scores[name][ci] === v ? null : v;
+          [...faces.children].forEach((x,i)=>x.classList.toggle("on", scores[name][ci]===i+1));
+          refresh(name, badge);
+        };
+        faces.append(b);
+      });
+      row.append(faces);
+      rows.append(row);
+    });
+    card.append(rows);
+    const skip = el("button","skip","Didn't try it — clear");
+    skip.type="button";
+    skip.onclick = () => {
+      scores[name]=[null,null,null,null];
+      card.querySelectorAll(".face").forEach(x=>x.classList.remove("on"));
+      refresh(name,badge);
+    };
+    card.append(skip);
+    sec.append(card);
+  });
+});
+
+/* Bonus dropdowns */
+["parents","pet"].forEach(id => {
+  const s = $(id);
+  s.append(new Option("Pick a dish…",""));
+  MENU.forEach(c => {
+    const g = document.createElement("optgroup"); g.label = c.course;
+    c.dishes.forEach(d => g.append(new Option(d[0], d[0])));
+    s.append(g);
+  });
+});
+
+function refresh(name, badge){
+  const n = scores[name].filter(Boolean).length;
+  badge.textContent = n + "/4";
+  badge.classList.toggle("done", n===4);
+  const rated = dishes.filter(d => scores[d.name].some(Boolean)).length;
+  $("progTxt").textContent = rated + " of " + dishes.length + " dishes rated";
+  $("fill").style.width = (rated/dishes.length*100) + "%";
+}
+
+/* Encode ratings as readable text: "Turkey + gravy=5,4,5,5 | Sekaná=3,-,4,4" */
+function encodeRatings(){
+  return dishes.filter(d => scores[d.name].some(Boolean))
+    .map(d => d.name + "=" + scores[d.name].map(v => v||"-").join(","))
+    .join(" | ");
+}
+
+function showErr(msg){ const e=$("err"); e.textContent=msg; e.style.display="block"; e.scrollIntoView({behavior:"smooth",block:"center"}); }
+
+$("submit").onclick = async () => {
+  $("err").style.display="none";
+  const name = $("name").value.trim();
+  if(!name){ $("name").focus(); window.scrollTo({top:0,behavior:"smooth"}); showErr("Please add your name at the top."); return; }
+  const ratings = encodeRatings();
+  if(!ratings){ showErr("Rate at least one dish before submitting."); return; }
+  if(FORM_ID.startsWith("PASTE")){ showErr("This form isn't connected to Google Forms yet."); return; }
+
+  const body = new URLSearchParams();
+  body.append(ENTRY.name, name);
+  body.append(ENTRY.ratings, ratings);
+  body.append(ENTRY.parents, $("parents").value);
+  body.append(ENTRY.pet, $("pet").value);
+
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "Sending…";
+  try{
+    await fetch("https://docs.google.com/forms/d/e/" + FORM_ID + "/formResponse",
+      {method:"POST", mode:"no-cors", body});
+    try{ localStorage.setItem("fg2026_voted", name); }catch(e){}
+    $("vote").classList.add("hidden"); $("bar").classList.add("hidden"); $("done").classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(e){
+    showErr("Couldn't send — check your connection and try again.");
+  }finally{
+    btn.disabled=false; btn.textContent="Submit 🍽️";
+  }
+};
+
+/* Tabs */
+if(!RESULTS_CSV) $("boardTab").classList.add("hidden");
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===t));
+  const v = t.dataset.view;
+  const voted = !$("done").classList.contains("hidden");
+  $("vote").classList.toggle("hidden", v!=="vote" || voted);
+  $("done").classList.toggle("hidden", v!=="vote" || !voted);
+  $("bar").classList.toggle("hidden", v!=="vote" || voted);
+  $("board").classList.toggle("hidden", v!=="board");
+  if(v==="board") loadBoard();
+});
+
+/* ===== Results: reads the published responses sheet ===== */
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cur); cur=""; }
+    else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=""; }
+    else if(ch!=='\r') cur+=ch;
+  }
+  if(cur||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+async function loadBoard(){
+  const body = $("boardBody");
+  body.replaceChildren(el("p","muted","Loading results…"));
+  try{
+    const res = await fetch(RESULTS_CSV + (RESULTS_CSV.includes("?")?"&":"?") + "t=" + Date.now());
+    const rows = parseCSV(await res.text());
+    const head = rows.shift().map(h=>h.toLowerCase());
+    const col = k => head.findIndex(h=>h.includes(k));
+    const cR=col("rating"), cP=col("parent"), cPet=col("pet");
+    const agg={}; dishes.forEach(d=>agg[d.name]={sum:0,n:0,voters:0,parents:0,pet:0,cats:[[0,0],[0,0],[0,0],[0,0]]});
+    let voters=0;
+    rows.forEach(r=>{
+      if(!r[cR]) return; voters++;
+      r[cR].split(" | ").forEach(part=>{
+        const i=part.lastIndexOf("="); if(i<0) return;
+        const a=agg[part.slice(0,i).trim()]; if(!a) return;
+        a.voters++;
+        part.slice(i+1).split(",").forEach((v,ci)=>{ const n=+v; if(n>=1&&n<=5){a.sum+=n;a.n++; if(a.cats[ci]){a.cats[ci][0]+=n;a.cats[ci][1]++;}} });
+      });
+      if(cP>=0 && agg[r[cP]]) agg[r[cP]].parents++;
+      if(cPet>=0 && agg[r[cPet]]) agg[r[cPet]].pet++;
+    });
+    const list = dishes.map(d=>({...d, ...agg[d.name], avg: agg[d.name].n ? agg[d.name].sum/agg[d.name].n : 0}))
+      .sort((a,b)=>b.avg-a.avg);
+    body.replaceChildren();
+    const h=el("h2",null,"🏆 Leaderboard"); h.style.cssText="font-family:Fraunces,serif;margin:0 0 2px";
+    body.append(h, el("p","muted", voters + " vote" + (voters===1?"":"s") + " so far · average of all scores out of 5"));
+    const medals=["🥇","🥈","🥉"];
+    list.forEach((d,i)=>{
+      const it=el("div","lb-item");
+      it.append(el("div","rank", medals[i]||String(i+1)));
+      const m=el("div","lb-main");
+      m.append(el("div","lb-name",d.name), el("div","lb-sub","by "+d.chefs+" · "+d.voters+" rated"+(d.parents?" · 🏡 "+d.parents:"")+(d.pet?" · 🐶 "+d.pet:"")));
+      const mb=el("div","minibar"); const f=el("div"); f.style.width=(d.avg/5*100)+"%"; mb.append(f); m.append(mb);
+      it.append(m, el("div","lb-score", d.avg ? d.avg.toFixed(2) : "–"));
+      body.append(it);
+    });
+    const top = (k,label)=>{ const best=[...list].sort((a,b)=>b[k]-a[k])[0]; if(best && best[k]) body.append(el("p",null,label+": "+best.name+" ("+best[k]+")")); };
+    top("parents","🏡 Most likely to meet the parents"); top("pet","🐶 Most likely fed to the pet");
+  }catch(e){
+    body.replaceChildren(el("p","muted","Couldn't load results right now."));
+  }
+}
+</script>
+</body>
+</html>
