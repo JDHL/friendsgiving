@@ -182,7 +182,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
 <div class="bar" id="bar">
   <div class="bar-in">
     <div class="prog">
-      <small id="progTxt">0 of 16 dishes rated</small>
+      <small id="progTxt">0 dishes rated</small>
       <div class="track"><div class="fill" id="fill"></div></div>
     </div>
     <button class="submit" id="submit">Submit 🍽️</button>
@@ -221,14 +221,17 @@ const MENU = [
   {course:"Veggies", ico:"🥦", dishes:[
     ["Green bean casserole","Roy"],
     ["Brussels sprouts","Ly & Elis"],
-    ["Salad","Maia"],
-    ["Roasted carrots","Kit & Sejal"]]},
+    ["Harvest salad","Maia"],
+    ["Roasted carrots","Kit & Sejal"],
+    ["Stracciatella salad","Ellie"]]},
   {course:"Desserts", ico:"🥧", dishes:[
     ["Pumpkin pie","Tien & Quyen"],
     ["Japanese sponge cake","Viet"],
     ["Apple toffee pudding","Ducy & Vany"],
-    ["Brownies","Maky"]]}
+    ["Brownies","Maky"],
+    ["Fruit platter","MA & Ellie"]]}
 ];
+const ALIAS = {"Salad":"Harvest salad"}; // old names in earlier votes
 const CATS = ["Taste / Flavour","Texture","Presentation","Overall Enjoyment"];
 const FACES = ["😥","🙁","😐","🙂","🥰"];
 
@@ -305,6 +308,8 @@ function refresh(name, badge){
   $("progTxt").textContent = rated + " of " + dishes.length + " dishes rated";
   $("fill").style.width = (rated/dishes.length*100) + "%";
 }
+
+refresh(dishes[0].name, document.querySelector(".badge"));
 
 /* Encode ratings as readable text: "Turkey + gravy=5,4,5,5 | Sekaná=3,-,4,4" */
 function encodeRatings(){
@@ -386,12 +391,13 @@ async function loadBoard(){
       if(!r[cR]) return; voters++;
       r[cR].split(" | ").forEach(part=>{
         const i=part.lastIndexOf("="); if(i<0) return;
-        const a=agg[part.slice(0,i).trim()]; if(!a) return;
+        const a=agg[ALIAS[part.slice(0,i).trim()]||part.slice(0,i).trim()]; if(!a) return;
         a.voters++;
         part.slice(i+1).split(",").forEach((v,ci)=>{ const n=+v; if(n>=1&&n<=5){a.sum+=n;a.n++; if(a.cats[ci]){a.cats[ci][0]+=n;a.cats[ci][1]++;}} });
       });
-      if(cP>=0 && agg[r[cP]]) agg[r[cP]].parents++;
-      if(cPet>=0 && agg[r[cPet]]) agg[r[cPet]].pet++;
+      const k=v=>ALIAS[v]||v;
+      if(cP>=0 && agg[k(r[cP])]) agg[k(r[cP])].parents++;
+      if(cPet>=0 && agg[k(r[cPet])]) agg[k(r[cPet])].pet++;
     });
     const list = dishes.map(d=>({...d, ...agg[d.name], avg: agg[d.name].n ? agg[d.name].sum/agg[d.name].n : 0}))
       .sort((a,b)=>b.avg-a.avg);
