@@ -113,6 +113,15 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .minibar{height:6px;background:#efe0cb;border-radius:99px;margin-top:6px;overflow:hidden}
 .minibar div{height:100%;background:linear-gradient(90deg,var(--pumpkin),var(--gold))}
 .muted{color:var(--muted)}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.award{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px}
+.award .ai{font-size:26px;line-height:1}
+.award .at{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pumpkin)}
+.award .aw{font-family:"Fraunces",serif;font-weight:700;font-size:16px;line-height:1.15}
+.award .ad{font-size:12px;color:var(--muted)}
+.award.wide{grid-column:1 / -1;background:var(--cran);color:var(--cream);border:none}
+.award.wide .at{color:var(--gold)} .award.wide .ad{color:#f2e2cf}
+.sect{font-family:"Fraunces",serif;font-size:20px;margin:22px 0 4px}
 .hidden{display:none!important}
 @media (max-width:400px){
   .row{flex-direction:column;align-items:stretch;gap:6px}
@@ -204,7 +213,7 @@ const ENTRY = {
   parents: "entry.1761124474",
   pet:     "entry.115490334"
 };
-const RESULTS_CSV = "";
+const RESULTS_CSV = "https://docs.google.com/spreadsheets/d/16ZXScN0_Hd4SujxCAXIH35-KRfdioHqcmnLKnwh366U/gviz/tq?tqx=out:csv";
 
 /* ================= MENU ================= */
 const MENU = [
@@ -376,6 +385,56 @@ function parseCSV(text){
   return rows;
 }
 
+/* ===== Fun awards ===== */
+function buildAwards(list){
+  const all = list.filter(d=>d.n>0);
+  const maxRaters = Math.max(...all.map(d=>d.voters));
+  // to win a score award, a dish needs ratings from at least 40% of the most-rated dish's raters
+  const minV = Math.max(1, Math.ceil(maxRaters*0.4));
+  const rated = all.filter(d=>d.voters>=minV);
+  const cat = (d,i)=> d.cats[i][1] ? d.cats[i][0]/d.cats[i][1] : 0;
+  const best = (arr,f,min=-Infinity)=>{ let b=null,bv=min; arr.forEach(d=>{const v=f(d); if(v>bv){bv=v;b=d;}}); return b?{d:b,v:bv}:null; };
+  const f2 = v=>v.toFixed(2);
+  const out = [];
+  const add = (ico,title,res,desc,wide)=>{ if(res) out.push({ico,title,name:res.d.name||res.d,desc:desc(res),wide}); };
+
+  add("👑","Dish of the Night", best(rated,d=>d.avg), r=>"by "+r.d.chefs+" · "+f2(r.v)+" / 5", true);
+
+  // Top chef: average of every score given to dishes each person cooked
+  const chefs={};
+  rated.forEach(d=>d.chefs.split(/,\s*|\s*&\s*/).forEach(c=>{c=c.trim(); if(!c)return; (chefs[c]=chefs[c]||{s:0,n:0,dishes:0}); chefs[c].s+=d.sum; chefs[c].n+=d.n; chefs[c].dishes++;}));
+  const chefList=Object.entries(chefs).map(([name,c])=>({name,avg:c.s/c.n,dishes:c.dishes}));
+  add("👨‍🍳","Top Chef", best(chefList,c=>c.avg), r=>f2(r.v)+" avg across "+r.d.dishes+" dish"+(r.d.dishes>1?"es":""), true);
+
+  add("😋","Flavour Bomb", best(rated,d=>cat(d,0)), r=>"Best taste · "+f2(r.v));
+  add("🧈","Mouthfeel Master", best(rated,d=>cat(d,1)), r=>"Best texture · "+f2(r.v));
+  add("📸","Most Instagrammable", best(rated,d=>cat(d,2)), r=>"Best presentation · "+f2(r.v));
+  add("💖","Crowd Pleaser", best(rated,d=>d.fives,0), r=>r.v+" perfect 5s 🥰");
+  add("🎢","Most Divisive", best(rated.filter(d=>d.overall.length>=2),d=>{
+      const m=d.overall.reduce((a,b)=>a+b,0)/d.overall.length;
+      return Math.sqrt(d.overall.reduce((a,b)=>a+(b-m)**2,0)/d.overall.length);
+    },0.01), r=>"Love it or hate it");
+  add("🤤","Ugly Delicious", best(rated,d=>cat(d,0)-cat(d,2),0.01), r=>"Tastes way better than it looks");
+  add("✨","All Looks", best(rated,d=>cat(d,2)-cat(d,0),0.01), r=>"Looks better than it tastes 👀");
+  add("💎","Hidden Gem", best(all.filter(d=>d.voters<maxRaters),d=>d.avg), r=>"Fewer tried it, but they loved it");
+  add("🏡","Meet the Parents", best(list,d=>d.parents,0), r=>r.v+" would bring it home");
+  add("🐶","Fed to the Pet", best(list,d=>d.pet,0), r=>r.v+" would share with their pet");
+
+  MENU.forEach(c=>{
+    const ico={"Proteins":"🍗","Starches":"🥔","Veggies":"🥦","Desserts":"🥧"}[c.course]||c.ico;
+    add(ico,"Best "+({"Proteins":"Protein","Starches":"Starch","Veggies":"Veggie","Desserts":"Dessert"}[c.course]||c.course), best(rated.filter(d=>d.course===c.course),d=>d.avg), r=>f2(r.v)+" / 5");
+  });
+
+  const grid=el("div","awards");
+  out.forEach(a=>{
+    const card=el("div","award"+(a.wide?" wide":""));
+    card.append(el("div","ai",a.ico), el("div","at",a.title), el("div","aw",a.name), el("div","ad",a.desc));
+    grid.append(card);
+  });
+  const wrap=el("div"); wrap.append(el("div","sect","🎖️ Awards"), grid);
+  return wrap;
+}
+
 async function loadBoard(){
   const body = $("boardBody");
   body.replaceChildren(el("p","muted","Loading results…"));
@@ -385,7 +444,7 @@ async function loadBoard(){
     const head = rows.shift().map(h=>h.toLowerCase());
     const col = k => head.findIndex(h=>h.includes(k));
     const cR=col("rating"), cP=col("parent"), cPet=col("pet");
-    const agg={}; dishes.forEach(d=>agg[d.name]={sum:0,n:0,voters:0,parents:0,pet:0,cats:[[0,0],[0,0],[0,0],[0,0]]});
+    const agg={}; dishes.forEach(d=>agg[d.name]={sum:0,n:0,voters:0,parents:0,pet:0,fives:0,overall:[],cats:[[0,0],[0,0],[0,0],[0,0]]});
     let voters=0;
     rows.forEach(r=>{
       if(!r[cR]) return; voters++;
@@ -393,7 +452,7 @@ async function loadBoard(){
         const i=part.lastIndexOf("="); if(i<0) return;
         const a=agg[ALIAS[part.slice(0,i).trim()]||part.slice(0,i).trim()]; if(!a) return;
         a.voters++;
-        part.slice(i+1).split(",").forEach((v,ci)=>{ const n=+v; if(n>=1&&n<=5){a.sum+=n;a.n++; if(a.cats[ci]){a.cats[ci][0]+=n;a.cats[ci][1]++;}} });
+        part.slice(i+1).split(",").forEach((v,ci)=>{ const n=+v; if(n>=1&&n<=5){a.sum+=n;a.n++; if(n===5)a.fives++; if(ci===3)a.overall.push(n); if(a.cats[ci]){a.cats[ci][0]+=n;a.cats[ci][1]++;}} });
       });
       const k=v=>ALIAS[v]||v;
       if(cP>=0 && agg[k(r[cP])]) agg[k(r[cP])].parents++;
@@ -403,7 +462,9 @@ async function loadBoard(){
       .sort((a,b)=>b.avg-a.avg);
     body.replaceChildren();
     const h=el("h2",null,"🏆 Leaderboard"); h.style.cssText="font-family:Fraunces,serif;margin:0 0 2px";
-    body.append(h, el("p","muted", voters + " vote" + (voters===1?"":"s") + " so far · average of all scores out of 5"));
+    body.append(h, el("p","muted", voters + " vote" + (voters===1?"":"s") + " so far"));
+    if(voters) body.append(buildAwards(list));
+    body.append(el("div","sect","Full ranking"), el("p","muted","Average of all scores, out of 5"));
     const medals=["🥇","🥈","🥉"];
     list.forEach((d,i)=>{
       const it=el("div","lb-item");
@@ -414,10 +475,8 @@ async function loadBoard(){
       it.append(m, el("div","lb-score", d.avg ? d.avg.toFixed(2) : "–"));
       body.append(it);
     });
-    const top = (k,label)=>{ const best=[...list].sort((a,b)=>b[k]-a[k])[0]; if(best && best[k]) body.append(el("p",null,label+": "+best.name+" ("+best[k]+")")); };
-    top("parents","🏡 Most likely to meet the parents"); top("pet","🐶 Most likely fed to the pet");
   }catch(e){
-    body.replaceChildren(el("p","muted","Couldn't load results right now."));
+    body.replaceChildren(el("p","muted","Couldn't load results right now — try again in a minute."));
   }
 }
 </script>
